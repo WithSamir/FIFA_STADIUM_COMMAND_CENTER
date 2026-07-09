@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <form id="chat-form">
+    <input type="text" id="chat-input" value="">
+    <button type="submit" id="btn-send-chat">Send</button>
+  </form>
+  <button class="quick-prompt-btn">Hello</button>
+  <script>
+    let submitted = false;
+    document.getElementById('chat-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      submitted = true;
+      console.log('Form submitted with query:', document.getElementById('chat-input').value);
+    });
+    
+    document.querySelector('.quick-prompt-btn').addEventListener('click', function() {
+      document.getElementById('chat-input').value = 'Hello';
+      document.getElementById('chat-form').dispatchEvent(new Event('submit', { cancelable: true }));
+    });
+  </script>
+</body>
+</html>

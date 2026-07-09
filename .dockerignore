@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+
+# Build artifacts (rebuilt in container)
+dist/
+
+# Tests (not needed in production image)
+tests/
+jest.config.ts
+*.test.ts
+
+# Development files
+.env
+.env.*
+.git/
+.gitignore
+.eslintrc*
+.prettierrc*
+
+# IDE files
+.vscode/
+.idea/
+
+# Documentation (not needed in production image)
+README.md
+walkthrough.md
+implementation_plan.md
+task.md
+*.md
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose*
+
+# OS files
+.DS_Store
+Thumbs.db

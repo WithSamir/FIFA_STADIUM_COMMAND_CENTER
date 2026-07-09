@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Antigravity App — AI-powered stadium operations and fan experience platform for the FIFA World Cup 2026. Real-time crowd management, navigation, and multilingual assistance.">
+  <meta name="theme-color" content="#0a0e27">
+  <meta name="color-scheme" content="dark light">
+  <title>Antigravity — FIFA World Cup 2026 Stadium Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Skip Navigation Link — WCAG 2.2 AA keyboard accessibility -->
+  <a href="#main-content" class="skip-link" id="skip-nav">Skip to main content</a>
+
+  <!-- ============================================================ -->
+  <!--  PARTICLE CANVAS (Background Ambience)                       -->
+  <!-- ============================================================ -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- ============================================================ -->
+  <!--  HEADER                                                       -->
+  <!-- ============================================================ -->
+  <header class="app-header" role="banner">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <div class="logo-ring"></div>
+          <span class="logo-icon">⚽</span>
+        </div>
+        <div>
+          <h1 class="brand-title">Antigravity</h1>
+          <p class="brand-subtitle">FIFA World Cup 2026 — Stadium Command Center</p>
+        </div>
+      </div>
+
+      <nav class="header-nav" aria-label="Main navigation">
+        <ul class="nav-list" role="list">
+          <li>
+            <button class="nav-btn active" id="nav-dashboard" data-panel="dashboard" aria-current="page">
+              <span class="nav-icon" aria-hidden="true">📊</span>
+              <span class="nav-label">Dashboard</span>
+              <span class="nav-indicator"></span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-btn" id="nav-navigation" data-panel="navigation">
+              <span class="nav-icon" aria-hidden="true">🗺️</span>
+              <span class="nav-label">Navigation</span>
+              <span class="nav-indicator"></span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-btn" id="nav-assistant" data-panel="assistant">
+              <span class="nav-icon" aria-hidden="true">💬</span>
+              <span class="nav-label">Fan Assistant</span>
+              <span class="nav-indicator"></span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <label for="stadium-select" class="sr-only">Select Stadium</label>
+        <div class="select-wrapper">
+          <select id="stadium-select" class="stadium-selector" aria-label="Select FIFA 2026 Host Stadium">
+            <option value="metlife">MetLife Stadium — East Rutherford, NJ</option>
+            <option value="sofi">SoFi Stadium — Inglewood, CA</option>
+            <option value="att">AT&T Stadium — Arlington, TX</option>
+            <option value="hard_rock">Hard Rock Stadium — Miami Gardens, FL</option>
+            <option value="lincoln">Lincoln Financial Field — Philadelphia, PA</option>
+            <option value="arrowhead">GEHA Field at Arrowhead — Kansas City, MO</option>
+            <option value="nrg">NRG Stadium — Houston, TX</option>
+            <option value="lumen">Lumen Field — Seattle, WA</option>
+            <option value="gillette">Gillette Stadium — Foxborough, MA</option>
+            <option value="mercedes_benz">Mercedes-Benz Stadium — Atlanta, GA</option>
+            <option value="bc_place">BC Place — Vancouver, Canada</option>
+            <option value="bmo">BMO Field — Toronto, Canada</option>
+            <option value="azteca">Estadio Azteca — Mexico City, Mexico</option>
+            <option value="akron">Estadio Akron — Guadalajara, Mexico</option>
+            <option value="bbva">Estadio BBVA — Monterrey, Mexico</option>
+            <option value="levi">Levi's Stadium — Santa Clara, CA</option>
+          </select>
+          <span class="select-chevron" aria-hidden="true">▾</span>
+        </div>
+        <div class="live-clock" id="live-clock" aria-live="off" aria-label="Current time">--:--:--</div>
+      </div>
+    </div>
+
+    <!-- Live Stats Ticker -->
+    <div class="stats-ticker" aria-label="Live stadium statistics">
+      <div class="ticker-track" id="ticker-track">
+        <div class="ticker-item"><span class="ticker-dot ticker-dot--green" aria-hidden="true"></span> Stadium Status: <strong>Operational</strong></div>
+        <div class="ticker-item"><span class="ticker-dot ticker-dot--blue" aria-hidden="true"></span> Active Fans: <strong id="ticker-fans">0</strong></div>
+        <div class="ticker-item"><span class="ticker-dot ticker-dot--gold" aria-hidden="true"></span> Match: <strong>FWC2026-GS-A1</strong></div>
+        <div class="ticker-item"><span class="ticker-dot ticker-dot--teal" aria-hidden="true"></span> AI Insights: <strong id="ticker-insights">Ready</strong></div>
+        <div class="ticker-item"><span class="ticker-dot ticker-dot--purple" aria-hidden="true"></span> Security Level: <strong>Normal</strong></div>
+        <div class="ticker-item"><span class="ticker-dot ticker-dot--green" aria-hidden="true"></span> Gates Open: <strong>16/16</strong></div>
+        <div class="ticker-item"><span class="ticker-dot ticker-dot--gold" aria-hidden="true"></span> Temperature: <strong>24°C</strong></div>
+        <!-- Duplicate for seamless scroll -->
+        <div class="ticker-item"><span class="ticker-dot ticker-dot--green" aria-hidden="true"></span> Stadium Status: <strong>Operational</strong></div>
+        <div class="ticker-item"><span class="ticker-dot ticker-dot--blue" aria-hidden="true"></span> Active Fans: <strong>0</strong></div>
+        <div class="ticker-item"><span class="ticker-dot ticker-dot--gold" aria-hidden="true"></span> Match: <strong>FWC2026-GS-A1</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================ -->
+  <!--  MAIN CONTENT                                                 -->
+  <!-- ============================================================ -->
+  <main id="main-content" class="app-main" role="main">
+
+    <!-- ============ DASHBOARD PANEL ============ -->
+    <section id="panel-dashboard" class="panel active" aria-labelledby="dashboard-heading">
+      <h2 id="dashboard-heading" class="sr-only">Crowd Management Dashboard</h2>
+
+      <!-- Dashboard Stats Row -->
+      <div class="stats-row" id="stats-row">
+        <div class="stat-card" id="stat-total-fans">
+          <div class="stat-icon" aria-hidden="true">👥</div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-value-fans">—</span>
+            <span class="stat-label">Total Fans</span>
+          </div>
+          <div class="stat-trend stat-trend--up" aria-hidden="true">↑</div>
+        </div>
+        <div class="stat-card" id="stat-capacity">
+          <div class="stat-icon" aria-hidden="true">🏟️</div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-value-capacity">—%</span>
+            <span class="stat-label">Capacity</span>
+          </div>
+          <div class="stat-ring" id="stat-ring-capacity" aria-hidden="true">
+            <svg viewBox="0 0 36 36" class="ring-svg">
+              <path class="ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path class="ring-fill" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+          </div>
+        </div>
+        <div class="stat-card" id="stat-alerts-count">
+          <div class="stat-icon" aria-hidden="true">🚨</div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-value-alerts">0</span>
+            <span class="stat-label">Active Alerts</span>
+          </div>
+        </div>
+        <div class="stat-card" id="stat-ai-status">
+          <div class="stat-icon" aria-hidden="true">🤖</div>
+          <div class="stat-info">
+            <span class="stat-value stat-value--small" id="stat-value-ai">Standby</span>
+            <span class="stat-label">Gemini AI</span>
+          </div>
+          <div class="stat-pulse" id="ai-pulse" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- Main Dashboard Grid -->
+      <div class="dashboard-grid">
+        <!-- AI Summary Card -->
+        <div class="card card-highlight card-ai" id="ai-summary-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="card-icon" aria-hidden="true">🤖</span>
+              <h3 class="card-title">AI Crowd Intelligence</h3>
+            </div>
+            <div class="card-header-right">
+              <span class="badge badge-live" aria-label="Live data">
+                <span class="badge-dot" aria-hidden="true"></span> LIVE
+              </span>
+            </div>
+          </div>
+          <!-- aria-live="polite" so screen readers announce AI updates without interrupting -->
+          <div class="card-body" id="ai-summary-content" aria-live="polite" aria-atomic="true">
+            <div class="empty-state">
+              <div class="empty-state-icon" aria-hidden="true">🧠</div>
+              <p class="empty-state-title">AI Analysis Ready</p>
+              <p class="empty-state-desc">Select a stadium and click "Analyze Crowd" to receive AI-powered insights from Google Gemini.</p>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-primary btn-glow" id="btn-analyze-crowd" type="button">
+              <span class="btn-icon" aria-hidden="true">📊</span>
+              <span>Analyze Crowd</span>
+              <span class="btn-shimmer" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Critical Alerts Region -->
+        <!-- aria-live="assertive" because crowd safety alerts require immediate screen reader attention -->
+        <div class="card card-alerts" id="alerts-card" role="alert" aria-live="assertive" aria-atomic="false">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="card-icon" aria-hidden="true">🚨</span>
+              <h3 class="card-title">Active Alerts</h3>
+            </div>
+            <div class="card-header-right">
+              <span class="alert-count-badge" id="alert-count-badge">0</span>
+            </div>
+          </div>
+          <div class="card-body" id="alerts-content">
+            <div class="empty-state empty-state--small">
+              <p>✅ No active alerts. Operations running smoothly.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zone Density Grid -->
+        <div class="card card-zones card-full-width">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="card-icon" aria-hidden="true">📍</span>
+              <h3 class="card-title">Zone Density Overview</h3>
+            </div>
+            <div class="card-header-right">
+              <div class="density-legend" aria-label="Density legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#22c55e" aria-hidden="true"></span>Low</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#3b82f6" aria-hidden="true"></span>Moderate</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#f97316" aria-hidden="true"></span>High</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#ef4444" aria-hidden="true"></span>Critical</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="zone-grid" id="zone-grid" role="list" aria-label="Stadium zone density levels">
+              <!-- Dynamically populated by crowd-dashboard.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Gate Redistribution Recommendations -->
+        <div class="card card-redistribute card-full-width">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="card-icon" aria-hidden="true">🔄</span>
+              <h3 class="card-title">Gate Redistribution</h3>
+            </div>
+          </div>
+          <div class="card-body" id="redistribute-content" aria-live="polite">
+            <div class="empty-state empty-state--small">
+              <p>Gate redistribution recommendations will appear after crowd analysis.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ NAVIGATION PANEL ============ -->
+    <section id="panel-navigation" class="panel" aria-labelledby="navigation-heading" hidden>
+      <h2 id="navigation-heading" class="sr-only">Stadium Navigation</h2>
+
+      <div class="nav-layout">
+        <!-- Route Form -->
+        <div class="card card-route-form">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="card-icon" aria-hidden="true">🧭</span>
+              <h3 class="card-title">Plan Your Route</h3>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="route-form" aria-label="Stadium route planner">
+              <div class="form-group">
+                <label for="route-origin" class="form-label">From Zone</label>
+                <div class="select-wrapper">
+                  <select id="route-origin" class="form-select" required>
+                    <option value="">Select starting zone</option>
+                    <option value="MAIN_ENTRANCE">🚪 Main Entrance</option>
+                    <option value="NORTH_STAND">🏟️ North Stand</option>
+                    <option value="SOUTH_STAND">🏟️ South Stand</option>
+                    <option value="EAST_STAND">🏟️ East Stand</option>
+                    <option value="WEST_STAND">🏟️ West Stand</option>
+                    <option value="VIP_LOUNGE">⭐ VIP Lounge</option>
+                    <option value="FOOD_COURT_A">🍔 Food Court A</option>
+                    <option value="FOOD_COURT_B">🍕 Food Court B</option>
+                    <option value="FIRST_AID">🏥 First Aid</option>
+                    <option value="FAN_ZONE">🎉 Fan Zone</option>
+                    <option value="PARKING_LOT">🅿️ Parking Lot</option>
+                  </select>
+                  <span class="select-chevron" aria-hidden="true">▾</span>
+                </div>
+              </div>
+              <div class="swap-btn-container">
+                <button type="button" class="btn-swap" id="btn-swap-zones" aria-label="Swap origin and destination zones">
+                  <span aria-hidden="true">⇅</span>
+                </button>
+              </div>
+              <div class="form-group">
+                <label for="route-destination" class="form-label">To Zone</label>
+                <div class="select-wrapper">
+                  <select id="route-destination" class="form-select" required>
+                    <option value="">Select destination zone</option>
+                    <option value="MAIN_ENTRANCE">🚪 Main Entrance</option>
+                    <option value="NORTH_STAND">🏟️ North Stand</option>
+                    <option value="SOUTH_STAND">🏟️ South Stand</option>
+                    <option value="EAST_STAND">🏟️ East Stand</option>
+                    <option value="WEST_STAND">🏟️ West Stand</option>
+                    <option value="VIP_LOUNGE">⭐ VIP Lounge</option>
+                    <option value="FOOD_COURT_A">🍔 Food Court A</option>
+                    <option value="FOOD_COURT_B">🍕 Food Court B</option>
+                    <option value="FIRST_AID">🏥 First Aid</option>
+                    <option value="FAN_ZONE">🎉 Fan Zone</option>
+                    <option value="PARKING_LOT">🅿️ Parking Lot</option>
+                  </select>
+                  <span class="select-chevron" aria-hidden="true">▾</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="route-preference" class="form-label">Route Preference</label>
+                <div class="preference-chips" role="radiogroup" aria-label="Route preference">
+                  <label class="chip chip--active">
+                    <input type="radio" name="route-pref-radio" value="FASTEST" checked class="sr-only">
+                    <span class="chip-icon" aria-hidden="true">⚡</span> Fastest
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="route-pref-radio" value="ACCESSIBLE" class="sr-only">
+                    <span class="chip-icon" aria-hidden="true">♿</span> Accessible
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="route-pref-radio" value="AVOID_CROWDS" class="sr-only">
+                    <span class="chip-icon" aria-hidden="true">🚶</span> Avoid Crowds
+                  </label>
+                </div>
+                <!-- Hidden select for form compat -->
+                <select id="route-preference" class="sr-only" aria-hidden="true">
+                  <option value="FASTEST">Fastest</option>
+                  <option value="ACCESSIBLE">Accessible (Wheelchair)</option>
+                  <option value="AVOID_CROWDS">Avoid Crowds</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary btn-glow btn-full" id="btn-calculate-route">
+                <span class="btn-icon" aria-hidden="true">🧭</span>
+                <span>Calculate Route</span>
+                <span class="btn-shimmer" aria-hidden="true"></span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Map & Route Results -->
+        <div class="card card-map">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="card-icon" aria-hidden="true">🗺️</span>
+              <h3 class="card-title">Stadium Map</h3>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Interactive SVG Stadium Map -->
+            <div id="map-container"
+                 class="map-container"
+                 role="img"
+                 aria-label="Interactive stadium map showing zones and routes. Text directions are provided below for accessibility."
+                 tabindex="0">
+              <!-- SVG Stadium rendered by map-manager.js -->
+              <div class="stadium-svg-container" id="stadium-svg-container"></div>
+            </div>
+            <!-- Accessible text directions (non-visual alternative to map) -->
+            <div id="route-directions"
+                 class="route-directions"
+                 aria-live="polite"
+                 aria-label="Step-by-step route directions">
+              <div class="empty-state empty-state--small">
+                <p>Route directions will appear here after calculating a route.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transit Options -->
+        <div class="card card-transit">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="card-icon" aria-hidden="true">🚇</span>
+              <h3 class="card-title">Transit Options</h3>
+            </div>
+          </div>
+          <div class="card-body" id="transit-content" aria-live="polite">
+            <button class="btn btn-secondary btn-full" id="btn-get-transit" type="button">
+              <span class="btn-icon" aria-hidden="true">🔍</span>
+              <span>Show Transit Options</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAN ASSISTANT PANEL ============ -->
+    <section id="panel-assistant" class="panel" aria-labelledby="assistant-heading" hidden>
+      <h2 id="assistant-heading" class="sr-only">Multilingual Fan Assistant</h2>
+
+      <div class="assistant-layout">
+        <!-- Chat Interface -->
+        <div class="card card-chat">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="card-icon" aria-hidden="true">💬</span>
+              <h3 class="card-title">AI Fan Assistant</h3>
+            </div>
+            <div class="card-header-right">
+              <span class="badge badge-ai" aria-label="Powered by Gemini AI">
+                <span class="badge-sparkle" aria-hidden="true">✦</span> Gemini AI
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <!--
+              role="log" tells assistive tech this is a log of messages.
+              aria-live="polite" announces new messages without interrupting.
+            -->
+            <div class="chat-messages"
+                 id="chat-messages"
+                 role="log"
+                 aria-live="polite"
+                 aria-label="Chat conversation with AI assistant"
+                 tabindex="0">
+              <div class="chat-message chat-message-system" role="status">
+                <div class="chat-avatar" aria-hidden="true">🤖</div>
+                <div class="chat-bubble">
+                  <p>👋 Welcome to the <strong>FIFA World Cup 2026</strong> Fan Assistant! Ask me anything about the stadium, matches, or facilities. I speak multiple languages — just ask in yours!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <div class="quick-prompts" id="quick-prompts">
+              <button class="quick-prompt-btn" type="button">Where are the restrooms?</button>
+              <button class="quick-prompt-btn" type="button">What time is the next match?</button>
+              <button class="quick-prompt-btn" type="button">¿Dónde está la salida?</button>
+            </div>
+            <form id="chat-form" class="chat-form" aria-label="Send a message to the AI assistant">
+              <label for="chat-input" class="sr-only">Type your question</label>
+              <input type="text"
+                     id="chat-input"
+                     class="chat-input"
+                     placeholder="Ask about the stadium, food, seating, schedules..."
+                     autocomplete="off"
+                     maxlength="2000"
+                     required
+                     aria-describedby="chat-input-hint">
+              <span id="chat-input-hint" class="sr-only">Press Enter to send your message</span>
+              <button type="submit" class="btn btn-primary chat-send-btn" id="btn-send-chat" aria-label="Send message">
+                <span aria-hidden="true">➤</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- FAQ Sidebar -->
+        <div class="card card-faq">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="card-icon" aria-hidden="true">❓</span>
+              <h3 class="card-title">Frequently Asked</h3>
+            </div>
+          </div>
+          <div class="card-body">
+            <ul class="faq-list" id="faq-list" role="list" aria-label="Frequently asked questions">
+              <!-- Populated by fan-assistant-ui.js -->
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ -->
+  <!--  FOOTER                                                       -->
+  <!-- ============================================================ -->
+  <footer class="app-footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span aria-hidden="true">⚽</span>
+        <strong>Antigravity App</strong> — FIFA World Cup 2026 Stadium Operations Platform
+      </div>
+      <div class="footer-links">
+        <span class="footer-link">Powered by <strong>Google Gemini AI</strong></span>
+        <span class="footer-divider" aria-hidden="true">•</span>
+        <span class="footer-link"><strong>Google Maps Platform</strong></span>
+        <span class="footer-divider" aria-hidden="true">•</span>
+        <span class="footer-link"><strong>Firebase</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Frontend scripts (defer loading for performance) -->
+  <script src="js/app.js" defer></script>
+  <script src="js/crowd-dashboard.js" defer></script>
+  <script src="js/map-manager.js" defer></script>
+  <script src="js/fan-assistant-ui.js" defer></script>
+</body>
+</html>
